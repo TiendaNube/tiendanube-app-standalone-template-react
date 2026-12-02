@@ -1,5 +1,5 @@
 import { createServer, IncomingHttpHeaders } from "node:http";
-import { expect, Page, test } from "@playwright/test";
+import { expect, Page, Route, test } from "@playwright/test";
 
 const frontendURL = "http://localhost:4173";
 const apiURL = "http://localhost:4174";
@@ -197,6 +197,51 @@ test("requires login again after a protected request returns 401", async ({ page
   expect(requests.some(({ url }) => url === "/auth/login")).toBe(false);
 });
 
+for (const nextApiURL of [apiURL, "http://localhost:4175"]) {
+  test(`handles an old 401 while checking the session at ${nextApiURL}`, async ({ page }) => {
+    let productReceived: (route: Route) => void = () => {};
+    const productPending = new Promise<Route>((resolve) => { productReceived = resolve; });
+    await page.route(`${apiURL}/123/products/total`, productReceived);
+    await openApp(page, true);
+    await expect(page.getByRole("button", { name: "Criar produto" })).toBeVisible();
+    const productRoute = await productPending;
+    await page.evaluate(() => {
+      localStorage.removeItem("config");
+      window.dispatchEvent(new Event("config-change"));
+    });
+    await expect(page.getByRole("link", { name: "Configurar", exact: true })).toBeVisible();
+
+    let sessionReceived: (route: Route) => void = () => {};
+    const sessionPending = new Promise<Route>((resolve) => { sessionReceived = resolve; });
+    await page.route(`${nextApiURL}/auth/session`, sessionReceived);
+    await page.evaluate((nextConfig) => {
+      localStorage.setItem("config", JSON.stringify(nextConfig));
+      window.dispatchEvent(new Event("config-change"));
+    }, { ...config, apiURL: nextApiURL });
+    const sessionRoute = await sessionPending;
+    await expect(page.getByRole("status")).toHaveText("Verificando sua sessão…");
+    const cancelledSession = nextApiURL === apiURL
+      ? page.waitForEvent("requestfailed", (request) => request.url() === `${apiURL}/auth/session`)
+      : undefined;
+    const rejected = page.waitForResponse((response) => response.url() === `${apiURL}/123/products/total`);
+    await productRoute.fulfill({ status: 401, json: { description: "Session expired" } });
+    await rejected;
+    if (nextApiURL === apiURL) {
+      await expect(page.getByRole("button", { name: "Entrar com Nuvemshop" })).toBeVisible();
+      await sessionRoute.fulfill({ status: 200, json: session });
+      await cancelledSession;
+      await expect(page.getByRole("button", { name: "Criar produto" })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Entrar com Nuvemshop" })).toBeVisible();
+    } else {
+      await expect(page.getByText("Session expired")).toBeVisible();
+      await expect(page.getByRole("status")).toHaveText("Verificando sua sessão…");
+      await page.route(`${nextApiURL}/123/products/total`, (route) => route.fulfill({ json: { total: 1 } }));
+      await sessionRoute.fulfill({ status: 200, json: session });
+      await expect(page.getByRole("button", { name: "Criar produto" })).toBeVisible();
+    }
+  });
+}
+
 for (const status of [204, 401]) {
   test(`clears configuration only after logout succeeds or the session is already expired (${status})`, async ({ page }) => {
     logoutStatus = status;
@@ -244,4 +289,41 @@ test("shows the backend callback URL and rejects insecure non-local API addresse
   await page.getByRole("button", { name: "2. Redirecionamento" }).click();
   await expect(page.getByText(`${apiURL}/auth/install`, { exact: true })).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("config") || "null").apiURL)).toBe(apiURL);
+});
+
+test("redirects the installation tutorial to configuration when settings are missing", async ({ page }) => {
+  await page.goto("/instalation");
+  await expect(page).toHaveURL("/configuration");
+  await expect(page.getByRole("textbox", { name: "Endereço da API" })).toBeVisible();
+  await expect(page.getByText("undefined/auth/install", { exact: true })).toHaveCount(0);
+});
+
+for (const suffix of ["?", "#"]) {
+  test(`rejects an API URL with an empty ${suffix} delimiter`, async ({ page }) => {
+    await page.goto("/configuration");
+    await page.getByRole("textbox", { name: "Client ID" }).fill("42");
+    await page.getByRole("textbox", { name: "Endereço da API" }).fill(`${apiURL}/${suffix}`);
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText(/Use uma URL HTTPS/)).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("config"))).toBeNull();
+    expect(requests).toHaveLength(0);
+  });
+}
+
+test("limits the serialized URL and preserves a valid encoded URL across reloads", async ({ page }) => {
+  await page.goto("/configuration");
+  await page.getByRole("textbox", { name: "Client ID" }).fill("42");
+  await page.getByRole("textbox", { name: "Endereço da API" }).fill(`${apiURL}/${"é".repeat(400)}`);
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText(/Use uma URL HTTPS/)).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("config"))).toBeNull();
+  const validURL = `${apiURL}/${"é".repeat(300)}`;
+  const normalized = new URL(validURL).toString();
+  await page.route(`${apiURL}/**`, (route) => route.fulfill({ status: 401, json: { description: "Session expired" } }));
+  await page.getByRole("textbox", { name: "Endereço da API" }).fill(validURL);
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page).toHaveURL("/instalation");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("config") || "null").apiURL)).toBe(normalized);
+  await page.goto("/configuration");
+  await expect(page.getByRole("textbox", { name: "Endereço da API" })).toHaveValue(normalized);
 });

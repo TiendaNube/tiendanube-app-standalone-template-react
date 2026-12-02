@@ -12,15 +12,16 @@ const subscribe = (notify: () => void) => {
 
 const normalizeApiURL = (value: string): string => {
   const url = new URL(value);
+  const normalized = url.toString().replace(/\/$/, "");
   const localHttp = url.protocol === "http:" &&
     ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
   if (
-    value.length > 2048 || (url.protocol !== "https:" && !localHttp) ||
-    url.username || url.password || url.search || url.hash
+    value.length > 2048 || normalized.length > 2048 || (url.protocol !== "https:" && !localHttp) ||
+    url.username || url.password || normalized.includes("?") || normalized.includes("#")
   ) {
     throw new Error("Invalid API URL");
   }
-  return url.toString().replace(/\/$/, "");
+  return normalized;
 };
 
 const useConfig = (): {

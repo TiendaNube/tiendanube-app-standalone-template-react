@@ -14,7 +14,7 @@ interface ISessionState {
 const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { config } = useConfig();
   const apiURL = config?.apiURL;
-  const pending = useRef<AbortController>();
+  const pending = useRef<{ apiURL?: string; controller: AbortController }>();
   const [session, setSession] = useState<ISessionState>({
     auth: null,
     status: "loading",
@@ -25,6 +25,7 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   else if (session.apiURL !== apiURL) status = "loading";
 
   const clearAuth = useCallback(() => {
+    if (pending.current?.apiURL === apiURL) pending.current?.controller.abort();
     setSession((current) => {
       if (current.apiURL !== apiURL) return current;
       return { apiURL, auth: null, status: "anonymous" };
@@ -32,9 +33,9 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   }, [apiURL]);
 
   const refreshSession = useCallback(async () => {
-    pending.current?.abort();
+    pending.current?.controller.abort();
     const controller = new AbortController();
-    pending.current = controller;
+    pending.current = { apiURL, controller };
     setSession({ apiURL, auth: null, status: apiURL ? "loading" : "anonymous" });
     if (!apiURL) return;
 
@@ -77,7 +78,7 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   useEffect(() => {
     void refreshSession();
-    return () => pending.current?.abort();
+    return () => pending.current?.controller.abort();
   }, [refreshSession]);
 
   const logout = useCallback(async () => {

@@ -1,4 +1,5 @@
 import React from "react";
+import { Navigate } from "react-router-dom";
 import { useTranslation, Trans } from "react-i18next";
 import { Box, Accordion, Text, Card, Link, Button } from "@nimbus-ds/components";
 import { useAuthentication, useConfig } from "@/hooks";
@@ -7,6 +8,8 @@ const Instalation: React.FC = () => {
   const { t } = useTranslation("translations");
   const { config } = useConfig();
   const { onAuthentication } = useAuthentication();
+
+  if (!config) return <Navigate to="/configuration" replace />;
 
   return (
     <Box width="100%">
