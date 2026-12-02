@@ -1,11 +1,12 @@
 import React from "react";
 import { useTranslation, Trans } from "react-i18next";
-import { Box, Accordion, Text, Card, Link } from "@nimbus-ds/components";
-import { useConfig } from "@/hooks";
+import { Box, Accordion, Text, Card, Link, Button } from "@nimbus-ds/components";
+import { useAuthentication, useConfig } from "@/hooks";
 
 const Instalation: React.FC = () => {
   const { t } = useTranslation("translations");
   const { config } = useConfig();
+  const { onAuthentication } = useAuthentication();
 
   return (
     <Box width="100%">
@@ -20,7 +21,7 @@ const Instalation: React.FC = () => {
                   components={[
                     <Link
                       as="a"
-                      href={`https://partners.nuvemshop.com.br/applications/update/${process.env.CLIENT_ID}`}
+                      href={`https://partners.nuvemshop.com.br/applications/update/${config?.clientId}`}
                       target="blank"
                       appearance="primary"
                       children=""
@@ -35,9 +36,9 @@ const Instalation: React.FC = () => {
             <Accordion.Body>
               <Text fontSize="highlight" lineHeight="highlight">
                 <Trans
-                  i18nKey={t("tutorial.second", {
-                    appUrl: window.location.host,
-                  })}
+                  i18nKey="tutorial.second"
+                  values={{ callbackUrl: `${config?.apiURL}/auth/install` }}
+                  shouldUnescape
                   components={[
                     <Text as="span" fontWeight="bold" children="" />,
                   ]}
@@ -75,6 +76,11 @@ const Instalation: React.FC = () => {
           </Accordion.Item>
         </Accordion>
       </Card>
+      <Box marginTop="4">
+        <Button appearance="primary" onClick={onAuthentication}>
+          {t("auth.login")}
+        </Button>
+      </Box>
     </Box>
   );
 };

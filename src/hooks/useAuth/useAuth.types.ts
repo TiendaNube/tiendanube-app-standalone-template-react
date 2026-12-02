@@ -1,6 +1,5 @@
 export interface IAuth {
-  access_token: string;
-  token_type: string;
-  scope: string;
+  authenticated: true;
   user_id: number;
+  csrf_token: string;
 }

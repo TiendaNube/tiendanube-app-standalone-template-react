@@ -6,7 +6,7 @@ import { GlobeIcon, ChevronDownIcon } from "@nimbus-ds/icons";
 import { languages } from "./languages.definitions";
 
 const Languages: React.FC = () => {
-  const { t, i18n } = useTranslation("footer");
+  const { i18n } = useTranslation("footer");
 
   return (
     <Popover

@@ -13,7 +13,6 @@ import {
   ChevronLeftIcon,
   MenuIcon,
   MoonIcon,
-  QuestionCircleIcon,
   SunIcon,
   CodeIcon,
 } from "@nimbus-ds/icons";

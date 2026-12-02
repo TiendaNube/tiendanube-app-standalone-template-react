@@ -5,7 +5,7 @@ import svgr from "vite-plugin-svgr";
 import react from "@vitejs/plugin-react";
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   optimizeDeps: {
     include: [
       "@nimbus-ds/patterns",
@@ -18,9 +18,9 @@ export default defineConfig({
     react(),
     nodePolyfills({
       globals: {
-        Buffer: true,
-        global: true,
-        process: true,
+        Buffer: command === "build" ? "build" : "dev",
+        global: command === "build" ? "build" : "dev",
+        process: command === "build" ? "build" : "dev",
       },
     }),
   ],
@@ -29,4 +29,4 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"),
     },
   },
-});
+}));

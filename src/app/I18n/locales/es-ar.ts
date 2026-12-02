@@ -1,5 +1,16 @@
 export default {
   translations: {
+    auth: {
+      loading: "Verificando tu sesión…",
+      error: "No se pudo verificar tu sesión. Revisa la conexión y la dirección de la API.",
+      retry: "Intentar nuevamente",
+      configure: "Configurar",
+      title: "Ingresa a la aplicación",
+      description: "Autoriza el acceso a tu tienda para continuar. Si la sesión venció, ingresa nuevamente.",
+      login: "Ingresar con Tiendanube",
+      logoutError: "No se pudo cerrar tu sesión. Intenta nuevamente antes de cambiar la configuración.",
+      invalidApiUrl: "Usa una URL HTTPS para la API, sin credenciales, parámetros ni fragmentos. HTTP solo está permitido en localhost.",
+    },
     menu: {
       home: "Comenzar",
       "examples-gallery": "Galería de ejemplo",
@@ -33,15 +44,15 @@ export default {
     tutorial: {
       title: "Completa el proceso de autenticación",
       first:
-        "Acceda a <0>Datos básicos</0> en los detalles de la solicitud en el portal de socios. En el campo URL de redireccionamiento, copie y pegue la dirección",
+        "Acceda a <0>Datos básicos</0> en los detalles de la aplicación en el portal de socios.",
       second:
-        "En el campo URL de redireccionamiento, copie y pegue la dirección <0>http://{{appUrl}}</0>.",
+        "En el campo URL de redireccionamiento, copie y pegue la dirección del callback del backend: <0>{{callbackUrl}}</0>.",
       third:
         "Copia este final de la URL <0>/admin/apps/{{clientId}}/authorize</0> y pégalo al final de la URL de la tienda donde instalarás la aplicación.",
       fourth:
         "Haga clic en el botón <0>Aceptar y comenzar a usar</0> para instalar la aplicación.",
       fifth:
-        "Después de la redirección a la plantilla de aplicación, se ejecutará la solicitud y se completará el proceso de autenticación.",
+        "El backend completa la autorización y redirige a la aplicación, que verifica tu sesión antes de mostrar los datos de la tienda.",
     },
     products: {
       title: "Productos de la tienda",

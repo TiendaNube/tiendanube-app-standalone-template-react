@@ -16,25 +16,50 @@ Here you will find essential resources to kickstart Nuvemshop app development:
 
 ## Configuring the project
 
+This frontend requires the cookie-session backend from [standalone Node template PR #6](https://github.com/TiendaNube/tiendanube-app-standalone-template-node/pull/6). Deploy the backend first; older versions do not implement `/auth/session` and are not compatible.
+
 - When running the frontend application you will find a step-by-step guide for the integration of your application to be carried out successfully.
 
   ![Configuration step 1](./docs/config-step-1.png "configuration step 1")
 
-- To proceed we need to configure the environment variables correctly as requested.
+- Enter the application settings requested by the guide. These public settings are saved in `localStorage`; never enter the client secret or an access token here.
 
   ![Configuration step 2](./docs/config-step-2.png "configuration step 2")
 
   You must enter the name of your application, the client ID of your application which can be found in the Partner Portal in the application details section and finally the API address field which is the address where your API is running .
 
-- Now just follow the steps below and your authentication will be successful.
+- In the Partner Portal, set the OAuth redirect URL to **`<API_URL>/auth/install`** (for example `http://localhost:8000/auth/install`), pointing to the backend. The frontend no longer accepts OAuth callbacks or exchanges authorization codes.
 
-  ![Configuration step 3](./docs/config-step-3.png "configuration step 3")
+- Configure the backend's `FRONTEND_URL` to the frontend's full URL (for example `http://localhost:5173`) and follow its README for session secrets and Redis setup. The backend uses this URL for its redirect after authorization and its credentialed CORS allowlist.
 
-- Your application is now successfully integrated and you can now continue developing your app.
+- Use HTTPS for both applications in production and host them on the **same site**, such as `app.example.com` and `api.example.com`. The backend uses `SameSite=Lax` cookies: unrelated frontend/API domains do not work. For local development, use `localhost` consistently on both sides with different ports; do not mix `localhost` and `127.0.0.1`. The API setting accepts HTTPS, or HTTP on loopback hosts only.
 
-  ![Configuration step 4](./docs/config-step-4.png "configuration step 4")
+- Follow the installation guide and click **Entrar com Nuvemshop / Ingresar con Tiendanube**. This navigates to the backend's `/auth/login`, which starts OAuth with a session-bound state. After authorization, the backend redirects back and the frontend verifies `/auth/session` before displaying the store's data.
+
+- Your application is now integrated and you can continue developing your app.
 
   ![Configuration step 5](./docs/config-step-5.png "configuration step 5")
+
+## Session behavior
+
+- The OAuth access token stays on the backend. The browser sends the backend's HttpOnly session cookie using `withCredentials`; no bearer is stored or read by this frontend. Legacy `auth` entries in local and session storage are removed at startup.
+- `GET /auth/session` returns only `{ authenticated, user_id, csrf_token }`. The frontend keeps these values in memory. Product writes and `POST /auth/logout` send `X-CSRF-Token`; product reads use the session cookie.
+- An expired session (`401`) returns the user to the sign-in screen. Unavailable or incompatible backends show a retryable error. Login is initiated explicitly to avoid redirect loops when cookies cannot be used.
+- The **Configuração** menu action first logs out on the backend, then clears the public settings. If logout fails, the settings remain so the user can retry.
+
+## Development and checks
+
+Use Node.js 22+ and Corepack with the Yarn version declared in `package.json`:
+
+```sh
+corepack yarn install
+corepack yarn start:dev
+corepack yarn build
+corepack yarn playwright install chromium
+corepack yarn test
+```
+
+The browser tests build the production bundle, serve it with Vite preview on port 4173, and use a local mock API on port 4174. They exercise real cross-origin cookies/CORS, session restoration, legacy storage cleanup, login navigation, CSRF, expiry, logout, configuration changes and callback instructions. They do not call a merchant store or the real OAuth provider.
 
 ## License
 

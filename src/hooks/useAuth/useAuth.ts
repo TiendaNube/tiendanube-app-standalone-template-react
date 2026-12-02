@@ -1,14 +1,10 @@
-import { IAuth } from "./useAuth.types";
+import { useContext } from "react";
+import { AuthContext } from "@/app/AuthProvider/AuthContext";
 
-const useAuth = (): { auth: IAuth | null; setAuth: (auth: IAuth) => void } => {
-  const storage = localStorage.getItem("auth");
-  const auth = storage ? (JSON.parse(storage as string) as IAuth) : null;
-
-  const setAuth = (auth: IAuth) => {
-    localStorage.setItem("auth", JSON.stringify(auth));
-  };
-
-  return { auth, setAuth };
+const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth requires AuthProvider");
+  return context;
 };
 
 export default useAuth;
