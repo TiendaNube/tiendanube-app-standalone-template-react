@@ -1,5 +1,16 @@
 export default {
   translations: {
+    auth: {
+      loading: "Verificando sua sessão…",
+      error: "Não foi possível verificar sua sessão. Confira a conexão e o endereço da API.",
+      retry: "Tentar novamente",
+      configure: "Configurar",
+      title: "Entre no aplicativo",
+      description: "Autorize o acesso à sua loja para continuar. Se a sessão expirou, entre novamente.",
+      login: "Entrar com Nuvemshop",
+      logoutError: "Não foi possível encerrar sua sessão. Tente novamente antes de alterar a configuração.",
+      invalidApiUrl: "Use uma URL HTTPS para a API, sem credenciais, parâmetros ou fragmentos. HTTP é permitido apenas em localhost.",
+    },
     menu: {
       home: "Início",
       "examples-gallery": "Galeria de exemplos",
@@ -33,15 +44,15 @@ export default {
     tutorial: {
       title: "Finalize o processo de autenticação",
       first:
-        "Acesse <0>Dados básicos</0> em detalhes do aplicativo, no portal de parceiros. No campo URL de redirecionamento, copie e cole o endereço",
+        "Acesse <0>Dados básicos</0> em detalhes do aplicativo, no portal de parceiros.",
       second:
-        "No campo URL de redirecionamento, copie e cole o endereço <0>http://{{appUrl}}</0>",
+        "No campo URL de redirecionamento, copie e cole o endereço do callback do backend: <0>{{callbackUrl}}</0>",
       third:
         "Copie este final da URL <0>/admin/apps/{{clientId}}/authorize</0> e cole no final da URL da loja que você vai instalar o aplicativo",
       fourth:
         "Clique no botão <0>Aceitar e começar a usar</0> para instalar o aplicativo",
       fifth:
-        "Após o redirecionamento para Template de aplicativo, a requisição será executada e o processo de autenticação estará concluído",
+        "O backend conclui a autorização e redireciona para o aplicativo, que verifica sua sessão antes de exibir os dados da loja.",
     },
     products: {
       title: "Produtos da Loja",

@@ -1,12 +1,15 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Box, Title, Text, Button } from "@nimbus-ds/components";
 import { CogIcon } from "@nimbus-ds/icons";
-import { useAuthentication } from "@/hooks";
+import { useAuthentication, useConfig } from "@/hooks";
 import IMG from "./empty-manager-tablet.png";
 
 const Tutorial: React.FC = () => {
-  useAuthentication();
+  const { onAuthentication } = useAuthentication();
+  const { config } = useConfig();
+  const { t } = useTranslation("translations");
   return (
     <Box
       width="100%"
@@ -33,15 +36,19 @@ const Tutorial: React.FC = () => {
           maxWidth={{ md: "100%", lg: "35%" }}
         >
           <Title textAlign="left">
-            Bem-vindo ao processo de configuração do aplicativo
+            {config ? t("auth.title") : "Bem-vindo ao processo de configuração do aplicativo"}
           </Title>
           <Text textAlign="left" fontSize="highlight" lineHeight="highlight">
-            Precisamos completar algumas informações para começar o
-            desenvolvimento, fique tranquilo vamos te guiar pelos passos.
+            {config ? t("auth.description") : "Precisamos completar algumas informações para começar o desenvolvimento, fique tranquilo vamos te guiar pelos passos."}
           </Text>
-          <Button as={Link} to="/configuration" appearance="primary">
+          {config && (
+            <Button appearance="primary" onClick={onAuthentication}>
+              {t("auth.login")}
+            </Button>
+          )}
+          <Button as={Link} to="/configuration" appearance={config ? "neutral" : "primary"}>
             <CogIcon />
-            Configurar
+            {t("auth.configure")}
           </Button>
         </Box>
       </Box>

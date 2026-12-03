@@ -12,8 +12,8 @@ export const steps = [
     icon: RocketIcon,
   },
   {
-    name: "Sucesso",
-    link: "/success",
+    name: "Entrar",
+    link: "/",
     icon: TiendanubeIcon,
   },
 ];

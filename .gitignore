@@ -20,6 +20,8 @@ node_modules
 
 # testing
 /coverage
+/test-results
+/playwright-report
 
 # next.js
 /packages/app-template-next/.next/
@@ -27,6 +29,7 @@ node_modules
 
 # production
 build
+/dist
 
 # misc
 .DS_Store

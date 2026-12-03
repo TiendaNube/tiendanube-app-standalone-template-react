@@ -2,7 +2,7 @@ import React from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { Tutorial } from "@/pages";
-import { Configuration, Instalation, Success } from "@/pages/Tutorial/pages";
+import { Configuration, Instalation } from "@/pages/Tutorial/pages";
 import { Layout as LayoutTutorial } from "@/pages/Tutorial";
 
 const PublicRoures: React.FC = () => (
@@ -11,9 +11,9 @@ const PublicRoures: React.FC = () => (
     <Route key="index" element={<LayoutTutorial />}>
       <Route path="/configuration" element={<Configuration />} />
       <Route path="/instalation" element={<Instalation />} />
-      <Route path="/success" element={<Success />} />
+      <Route path="/success" element={<Navigate to="/" replace />} />
     </Route>
-    <Route path="*" element={<Navigate to="/" replace />} />
+    <Route path="*" element={<Tutorial />} />
   </Routes>
 );
 

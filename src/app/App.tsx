@@ -4,13 +4,16 @@ import { ToastProvider } from "@nimbus-ds/components";
 
 import Router from "@/app/Router";
 import { DarkModeProvider } from "./DarkModeProvider";
+import AuthProvider from "./AuthProvider/AuthProvider";
 import "./I18n";
 
 const App: React.FC = () => (
   <DarkModeProvider>
     <ToastProvider>
       <BrowserRouter>
-        <Router />
+        <AuthProvider>
+          <Router />
+        </AuthProvider>
       </BrowserRouter>
     </ToastProvider>
   </DarkModeProvider>

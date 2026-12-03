@@ -1,18 +1,35 @@
-import React from "react";
-import { useLocation, Link as RouterLink } from "react-router-dom";
+import React, { useState } from "react";
+import { useLocation, useNavigate, Link as RouterLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Box, Thumbnail, Text } from "@nimbus-ds/components";
+import { Box, Thumbnail, Text, useToast } from "@nimbus-ds/components";
 import { CogIcon } from "@nimbus-ds/icons";
 import { Menu as MenuNimbus } from "@nimbus-ds/patterns";
 
-import { useConfig } from "@/hooks";
+import { useAuth, useConfig } from "@/hooks";
 import { IPage } from "./menu.types";
 import { handleActive, isExample } from "./menu.definitions";
 
 const Menu: React.FC<{ routes?: IPage[] }> = ({ routes }) => {
   const router = useLocation();
   const { t } = useTranslation("translations");
-  const { config } = useConfig();
+  const { config, setConfig } = useConfig();
+  const { logout } = useAuth();
+  const { addToast } = useToast();
+  const navigate = useNavigate();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const onResetConfiguration = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await logout();
+      setConfig();
+      navigate("/configuration");
+    } catch {
+      addToast({ id: "logout-error", type: "danger", text: t("auth.logoutError") });
+      setLoggingOut(false);
+    }
+  };
 
   return (
     <MenuNimbus>
@@ -87,11 +104,7 @@ const Menu: React.FC<{ routes?: IPage[] }> = ({ routes }) => {
       <MenuNimbus.Footer
         label="Configuração"
         startIcon={CogIcon}
-        onClick={() => {
-          localStorage.removeItem("config");
-          localStorage.removeItem("auth");
-          window.location.reload();
-        }}
+        onClick={() => void onResetConfiguration()}
       />
     </MenuNimbus>
   );
