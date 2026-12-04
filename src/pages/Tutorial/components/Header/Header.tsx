@@ -3,7 +3,7 @@ import { Box, Icon, IconButton, Link } from "@nimbus-ds/components";
 import { CodeIcon, MoonIcon, SunIcon } from "@nimbus-ds/icons";
 import { useDarkMode } from "@/hooks";
 import { Languages } from "@/components";
-import { ReactComponent as Logo } from "./logo.svg";
+import Logo from "./logo.svg?react";
 
 const Header: React.FC = () => {
   const { darkMode, toggleDarkMode } = useDarkMode();

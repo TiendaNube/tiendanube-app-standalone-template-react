@@ -49,17 +49,22 @@ This frontend requires the cookie-session backend from [standalone Node template
 
 ## Development and checks
 
-Use Node.js 22+ and Corepack with the Yarn version declared in `package.json`:
+Use Node.js 22.12+ and Corepack with the Yarn version declared in `package.json`:
 
 ```sh
-corepack yarn install
+corepack yarn install --immutable
 corepack yarn start:dev
 corepack yarn build
+corepack yarn lint
 corepack yarn playwright install chromium
 corepack yarn test
 ```
 
 The browser tests build the production bundle, serve it with Vite preview on port 4173, and use a local mock API on port 4174. They exercise real cross-origin cookies/CORS, session restoration, legacy storage cleanup, login navigation, CSRF, expiry, logout, configuration changes and callback instructions. They do not call a merchant store or the real OAuth provider.
+
+A configuração versionada em `.yarnrc.yml` instala as dependências em `node_modules`, evitando incompatibilidades do carregador PnP do Yarn 3.2.2 com o Node.js e as ferramentas de build e testes.
+
+Os testes de segurança também iniciam o servidor de desenvolvimento em loopback e verificam que arquivos `.env` e arquivos fora da pasta permitida continuam bloqueados, inclusive com `?import&raw`. Eles usam apenas arquivos temporários fictícios.
 
 ## License
 
