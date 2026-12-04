@@ -131,6 +131,17 @@ test("waits for the server before rendering private routes", async ({ page }) =>
   await expect(page.getByRole("button", { name: "Criar produto" })).toBeVisible();
 });
 
+test("does not send the frontend XSRF cookie to the API origin", async ({ page }) => {
+  await page.context().addCookies([{ name: "XSRF-TOKEN", value: "frontend-xsrf-secret", url: frontendURL }]);
+  await openApp(page, true);
+  await expect(page.getByRole("button", { name: "Criar produto" })).toBeVisible();
+  expect(requests.length).toBeGreaterThan(0);
+  for (const { headers } of requests) {
+    expect(headers["x-xsrf-token"]).toBeUndefined();
+    expect(headers["access-control-request-headers"] ?? "").not.toContain("x-xsrf-token");
+  }
+});
+
 test("restores the HttpOnly session on reload without persisting credentials or CSRF", async ({ page }) => {
   await openApp(page, true);
   await expect(page.getByRole("button", { name: "Criar produto" })).toBeVisible();
