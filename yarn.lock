@@ -1915,12 +1915,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-refresh@npm:^0.4.3":
-  version: 0.4.3
-  resolution: "eslint-plugin-react-refresh@npm:0.4.3"
+"eslint-plugin-react-refresh@npm:^0.5.8":
+  version: 0.5.8
+  resolution: "eslint-plugin-react-refresh@npm:0.5.8"
   peerDependencies:
-    eslint: ">=7"
-  checksum: 0332c950bb46c3058fd06acb1dbdc3ea0af05238645f4c0f575e0e367440dc56afb928f855833d321b9e8109e08c63d5f476cc55d507f883a80c289bfcd509cb
+    eslint: ^9 || ^10
+  checksum: 85e9371f99702edf37bd96b32a4e67e6727914e591d8e0534a16630299571bbd9a6cb5988de6b5e96f6ca217f26da66de9289ad73db6b4b7213bf5740379ddc7
   languageName: node
   linkType: hard
 
@@ -2223,7 +2223,7 @@ __metadata:
     axios: ^1.22.0
     eslint: ^8.45.0
     eslint-plugin-react-hooks: ^4.6.0
-    eslint-plugin-react-refresh: ^0.4.3
+    eslint-plugin-react-refresh: ^0.5.8
     i18next: ^23.4.4
     i18next-browser-languagedetector: ^7.1.0
     path: ^0.12.7
