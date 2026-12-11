@@ -451,10 +451,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nimbus-ds/tokens@npm:^8.0.1":
-  version: 8.0.1
-  resolution: "@nimbus-ds/tokens@npm:8.0.1"
-  checksum: beab78e571e1ab516610e07065c427b08097626eee4d3d2187fb7328d244b5c9b517afa38f8f06ffebd629fbc76c8e62121b388345026ef40926f686e0cf0bb1
+"@nimbus-ds/tokens@npm:^9.8.0":
+  version: 9.8.0
+  resolution: "@nimbus-ds/tokens@npm:9.8.0"
+  checksum: 414d3acb783b39191774438a291ccc63bdef2e86d29d95aee8890d0763f8cf14ebd2bd6581cebe9c3615f0b17335595ffb69cecf8f14a061ba60476aaded45d4
   languageName: node
   linkType: hard
 
@@ -2212,7 +2212,7 @@ __metadata:
     "@nimbus-ds/icons": ^1.2.0
     "@nimbus-ds/patterns": ^1.5.1
     "@nimbus-ds/styles": ^9.1.1
-    "@nimbus-ds/tokens": ^8.0.1
+    "@nimbus-ds/tokens": ^9.8.0
     "@playwright/test": ^1.65.2
     "@types/node": ^22.12.0
     "@types/react": ^18.2.15
