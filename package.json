@@ -15,7 +15,7 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "@nimbus-ds/components": "^5.1.1",
+    "@nimbus-ds/components": "^5.71.0",
     "@nimbus-ds/icons": "^1.2.0",
     "@nimbus-ds/patterns": "^1.5.1",
     "@nimbus-ds/styles": "^9.1.1",
